@@ -1,5 +1,6 @@
 package br.com.zenon;
 
+import br.com.zenon.fraud.FraudAnalyzer;
 import br.com.zenon.fraud.Transaction;
 import br.com.zenon.fraud.TransactionIngestor;
 
@@ -8,16 +9,15 @@ import java.util.List;
 public class Main {
     public static void main(String[] args) {
         //extractedTransactions();
-        extractedTransactionsBadData();
+        //extractedTransactionsBadData();
+        analyzeFraud();
     }
 
     private static void extractedTransactions() {
         TransactionIngestor ingestor = new TransactionIngestor();
-        List<Transaction> transactions = ingestor.ingestTransaction("transactions.csv");
+        List<Transaction> transactions = ingestor.ingestTransaction("transactions.csv", 10);
 
-        for (int i = 0; i < 10 && i < transactions.size(); i++) {
-            System.out.println(transactions.get(i));
-        }
+        transactions.forEach(System.out::println);
     }
 
     private static void extractedTransactionsBadData() {
@@ -26,5 +26,13 @@ public class Main {
 
         System.out.println(transactions.size());
         transactions.forEach(System.out::println);
+    }
+
+    private static void analyzeFraud() {
+        TransactionIngestor ingestor = new TransactionIngestor();
+        List<Transaction> transactions = ingestor.ingestTransaction("transactions.csv", 50_000);
+
+        FraudAnalyzer analyzer = new FraudAnalyzer();
+        analyzer.analyzeFraud(transactions);
     }
 }
