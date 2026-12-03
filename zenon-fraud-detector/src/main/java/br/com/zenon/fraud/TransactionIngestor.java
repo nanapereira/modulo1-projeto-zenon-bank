@@ -1,9 +1,11 @@
 package br.com.zenon.fraud;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -16,27 +18,31 @@ public class TransactionIngestor {
      *
      * @return a list of Transaction objects.
      */
-    public List<Transaction> ingestTransaction(String fileName){
+    public List<Transaction> ingestTransaction(String fileName) {
         Path filePath = Path.of("data", fileName);
+        List<Transaction> transactions = new ArrayList<>();
 
-        try {
-            var reader = Files.newBufferedReader(filePath);
-            List<String> lines = reader.lines().skip(1).limit(1000).toList();
-            return parseTransactions(lines);
+        try (var reader = Files.newBufferedReader(filePath)) {
+            String line;
+            boolean header = true;
+
+            while ((line = reader.readLine()) != null) {
+                if (header) {
+                    header = false;
+                    continue;
+                }
+
+                try {
+                    transactions.add(parseTransaction(line));
+                } catch (RuntimeException e) {
+                    System.err.println("Erro: " + line + " | " + e.getMessage());
+                }
+            }
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            throw new UncheckedIOException(e);
         }
-    }
 
-    /**
-     * Parses a list of CSV lines into a list of Transaction objects.
-     *
-     * @param lines the list of CSV lines to parse.
-     *
-     * @return a list of Transaction objects.
-     */
-    private List<Transaction> parseTransactions(List<String> lines) {
-        return lines.stream().map(this::parseTransaction).toList();
+        return transactions;
     }
 
     /**
