@@ -8,15 +8,16 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-
+/**
+ * Reads transaction records from CSV files.
+ */
 public class TransactionIngestor {
-
     /**
      * Ingests transactions from a CSV file and returns a list of Transaction objects.
      *
      * @param fileName the name of the CSV file to ingest.
-     *
      * @return a list of Transaction objects.
+     * @throws UncheckedIOException if the file cannot be read
      */
     public List<Transaction> ingestTransaction(String fileName) {
         return ingestTransaction(fileName, Integer.MAX_VALUE);
@@ -26,8 +27,10 @@ public class TransactionIngestor {
      * Ingests up to the specified number of data rows from a CSV file.
      *
      * @param fileName the name of the CSV file to ingest.
-     * @param maxRows the maximum number of data rows to read, excluding the header.
+     * @param maxRows  the maximum number of data rows to read, excluding the header.
      * @return a list of successfully parsed transactions.
+     * @throws IllegalArgumentException if {@code maxRows} is negative
+     * @throws UncheckedIOException      if the file cannot be read
      */
     public List<Transaction> ingestTransaction(String fileName, int maxRows) {
         if (maxRows < 0) {
@@ -66,7 +69,6 @@ public class TransactionIngestor {
      * Parses a single CSV line into a Transaction object.
      *
      * @param line the CSV line to parse.
-     *
      * @return a Transaction object.
      */
     private Transaction parseTransaction(String line) {
@@ -87,7 +89,15 @@ public class TransactionIngestor {
         boolean isFraud = parseFlag(fields[9]);
         boolean isFlaggedFraud = parseFlag(fields[10]);
 
-        return new Transaction(step, type, amount, originationCustomer, destinationCustomer, isFraud, isFlaggedFraud);
+        return new Transaction(
+                step,
+                type,
+                amount,
+                originationCustomer,
+                destinationCustomer,
+                isFraud,
+                isFlaggedFraud
+        );
     }
 
     private boolean parseFlag(String field) {
@@ -97,5 +107,4 @@ public class TransactionIngestor {
             default -> throw new IllegalArgumentException("Fraud flags must be 0 or 1");
         };
     }
-
 }

@@ -7,9 +7,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+/**
+ * Produces summary reports for fraudulent transactions.
+ */
 public class FraudAnalyzer {
+    /**
+     * Prints fraud counts, largest frauds, suspicious customers, total loss, and counts by type.
+     *
+     * @param transactions transactions to analyze
+     */
     public void analyzeFraud(List<Transaction> transactions) {
-
         List<Transaction> frauds = transactions.stream()
                 .filter(Transaction::isFraud)
                 .toList();
